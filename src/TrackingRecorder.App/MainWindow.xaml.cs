@@ -43,7 +43,7 @@ public partial class MainWindow : Window
     StageListener? _stage;
     readonly AblageAuftraege _ablage = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TrackingRecorder", "ablage-offen.json"));
     readonly DispatcherTimer _ablageTimer = new() { Interval = TimeSpan.FromMinutes(1) };
-    string? _ablageOrt;
+    DateTime? _zuletztAbgelegtUtc;   // für „wartet aufs NAS“
     bool _ablageLaeuft;
     DateTime _takeStartLokal;
     DateTime? _letzterTakeLokal;   // Ende des letzten Takes, für den nächtlichen Update-Neustart
@@ -245,7 +245,7 @@ public partial class MainWindow : Window
         return rover is not null && rover.Port is >= 0 and < 4 ? $"Rover {rover.RoverNumber}{role}" : "Tracker" + role;
     }
 
-    // ---------- Ablage auf dem NAS (08_TRACKING im Drehordner) ----------
+    // ---------- Ablage im Projekt (02_ASSETS\TRACKING in der syncomat-Arbeitskopie, Grundbild 04.12.2026) ----------
 
     async Task AblageAbarbeiten()
     {
@@ -253,10 +253,12 @@ public partial class MainWindow : Window
         _ablageLaeuft = true;
         try
         {
-            var (ort, fertig) = await Task.Run(() => (Ablage.Finden(), _ablage.Abarbeiten()));
-            _ablageOrt = ort;
+            var fertig = await Task.Run(() => _ablage.Abarbeiten());
             foreach (var a in fertig)
+            {
+                _zuletztAbgelegtUtc = DateTime.UtcNow;
                 if (_recorder is null) { TakeStatus.Text = $"abgelegt: {a.AbgelegtIn}"; TakeStatus.Foreground = Theme.Get("Text2"); }
+            }
         }
         finally { _ablageLaeuft = false; }
         UpdateMarsRows();
@@ -280,7 +282,7 @@ public partial class MainWindow : Window
     {
         if (_settings.ReadOnly) return;   // nie im Prüfbild
         if (!NachtUpdate.Jetzt(DateTime.Now, _updater.BereitVersion is not null, _recorder is not null,
-                _stage?.Laufend is not null, _ablage.Offen.Count, _letzterTakeLokal)) return;
+                _stage?.Laufend is not null, _ablageLaeuft ? 1 : 0, _letzterTakeLokal)) return;
         _nachtTimer.Stop();
         _client?.Dispose();   // bei Mars abmelden
         _remote?.Dispose();
@@ -364,8 +366,14 @@ public partial class MainWindow : Window
             stageOk ? "ok" : klappe ? "warn" : "unbekannt");
         int offen = _ablage.Offen.Count;
         string? fehler = _ablage.Offen.Select(a => a.Fehler).FirstOrDefault(x => x is not null);
-        Add("Ablage (NAS)", _ablageOrt is null ? "nicht gefunden" : offen > 0 ? $"{offen} Take(s) offen" : $"bereit · {_ablageOrt}",
-            _ablageOrt is not null && offen == 0 ? "ok" : "warn");
+        // Schon vor dem Take: ist das Projekt der Stage hier abonniert und TRACKING in der Auswahl?
+        string? projekt = _stageTake?.Projekt ?? _stage?.Projekt;
+        if (projekt is { Length: > 0 })
+        {
+            var (bereit, text) = Ablage.Pruefen(projekt, Syncomat.StandardPfad, DateTimeOffset.UtcNow, _zuletztAbgelegtUtc);
+            Add("Ablage (Projekt)", offen > 0 ? $"{offen} Take(s) warten · {text}" : text, bereit && offen == 0 ? "ok" : "warn");
+        }
+        else Add("Ablage (Projekt)", offen > 0 ? $"{offen} Take(s) warten" : "kein Projekt von der Stage", offen > 0 ? "warn" : "unbekannt");
         if (offen > 0 && fehler is not null) Add("", fehler, "warn");
         var mon = _takeMonitor ?? _live;
         string fs = mon.FilterSchaetzung;

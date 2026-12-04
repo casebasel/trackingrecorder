@@ -73,7 +73,7 @@ Was daraus folgt:
   (braucht Mars), Programm-Icon (.ico) für Fenster und Installer
 - [x] **Nächtliches Update** (v0.7.0, Marlon 15.11.2026): ein geladenes Update spielt sich zwischen 03 und 05 Uhr von
   selbst ein und startet die App neu — nur ohne Aufnahme, ohne laufenden Stage-Take, ohne offene NAS-Ablage und frühestens
-  60 min nach dem letzten Take (`Core/NachtUpdate.cs`, getestet). Sonst wie bisher beim Schliessen oder mit „Neu starten".
+  60 min nach dem letzten Take (`Core/NachtUpdate.cs`, getestet; ab v0.8.0 blockieren wartende Takes nicht mehr). Sonst wie bisher beim Schliessen oder mit „Neu starten".
 - [ ] Mars-Web-Zeitlimit: in v0.6.2 auf 15 s gesetzt — im Studio prüfen, ob „antwortet nicht" verschwindet
 - [x] Rover 1 meldet seit 11.11. wieder Zustand 5 (mit Objektiv-Encoder)
 - [ ] Mars-Web-Schnittstelle antwortet zeitweise erst nach 4–6 s → Zeitlimit von 4 s auf ~15 s (App zeigt sonst „antwortet nicht")
@@ -93,7 +93,7 @@ Was daraus folgt:
   Path Recorder: TCHour…TCFrame) **und** Nuke-Kamera (.chan, Bild 1 = Clip-Start), beide auf den Clip zugeschnitten
 - [ ] Nuke-Kamera im Unreal-Nullpunkt, damit Nuke-3D und Unreal-Renders zusammenpassen. Gegenprobe der Umrechnung mit
   Peter Mercell „Unreal-Camera-to-Nuke-converter" (MIT, nur Camera3) und dessen Beispieldateien
-- [ ] Export legt in `06_VFX_RENDER/<Datum>_<kurz>/` im Projekt-Abo ab (Marlon 12.11.); Rohdaten bleiben in `08_TRACKING`.
+- [ ] Export legt in `06_VFX_RENDER/<Datum>_<kurz>/` im Projekt-Abo ab (Marlon 12.11.); Rohdaten liegen ab 04.12. in `02_ASSETS/TRACKING`.
   Abo-Pfad **aus syncomat `status.json` (`abos[].path`) lesen, nicht zusammensetzen**; Kurzname gross wie in der `folder_id`.
   Unter Windows liegen die Abos immer unter `D:\Projekte\<KURZNAME>\` (stage-system 16.11., SCHNITTSTELLEN „Ablage der Abos“).
   Kein Abo fürs Projekt → nicht exportieren, sondern melden
@@ -155,6 +155,14 @@ Idee Marlon 10.11.2026: Marker auf der Leinwand / nDisplay, Track in Nuke, Syste
   `<Ablage>/<PROJEKT>/<Datum>_STUDIO/08_TRACKING/<Slate>_T<NN>_<studio_take.id>.*`; Ablage über Merkdatei
   `.stage-ingest-ablage.json` (Laufwerke 2 Ebenen tief, dann \\TRUENAS\Footage); erst lokal, dann kopieren, nie
   überschreiben, offene Takes jede Minute erneut. Hand-Takes bleiben lokal. Erster echter Lauf 12.11. (Auftragsliste leer).
+- [x] **Ablage ins Projekt** (v0.8.0, Grundbild Marlon 04.12.2026, stage-system ENTSCHEIDUNGEN 6412e64): Klappen-Takes nach
+  `<abos[].path>\02_ASSETS\TRACKING\<Drehordner>\<Slate>_T<NN>_<id>.*` in der syncomat-Arbeitskopie; syncomat überträgt.
+  Regeln aus syncomat `docs/STATUS-JSON.md`: status.json frisch (< 60 s), Abo des Projekts da (Kurzname der Stage),
+  Ziel in der Auswahl, Abo nicht pausiert/fehlerhaft. Sonst wartet der Auftrag und die Zeile „Ablage (Projekt)" zeigt
+  Gold schon vor dem Take; „wartet aufs NAS" bis `stand_vom` jünger als die Ablage. Drehordner: vorhandener im Abo,
+  sonst wie auf F: am selben Tag, sonst `<Datum>_STUDIO`. Projektordner nie anlegen; `*.tmp` statt `.teil`.
+  Nächtliches Update wartet nur noch, solange gerade kopiert wird. Umzug der 12 Dateien vom 12.11. macht der Wächter.
+  Offen: im Studio mit echtem Abo prüfen (Release erst mit Marlons Okay)
 - [ ] Clipname der Kamera übernehmen (im schmalen Stage-Modus nicht verfügbar)
 - [ ] Mars-Filter: bleibt aus; Stage prüft am Studiotermin, ob das Frustum zittert (Besitz Mars: Stage)
 - [ ] Rückmeldung an die Stage (Vorschlag Stage-Session: `teilnehmer.melden`, Feld `take.tracking`) — neue Schnittstelle,

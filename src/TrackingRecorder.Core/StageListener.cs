@@ -34,6 +34,8 @@ public sealed class StageListener : IDisposable
     public StageTake? Laufend { get; private set; }
     public string? NaechsterTakeId { get; private set; }
     public string? Einstellung { get; private set; }
+    /// <summary>Kurzname des aktiven Projekts der Stage (auch ohne laufenden Take), für die Ablage-Anzeige.</summary>
+    public string? Projekt { get; private set; }
 
     public StageListener(string host, string geraet, int port = 4400)
     {
@@ -92,6 +94,7 @@ public sealed class StageListener : IDisposable
             NaechsterTakeId = Str(d, "naechsterTakeId");
             Einstellung = d.TryGetProperty("aktiveEinstellung", out var e) && e.ValueKind == JsonValueKind.Object ? Str(e, "name") : null;
             string? projekt = d.TryGetProperty("projekt", out var p) && p.ValueKind == JsonValueKind.Object ? Str(p, "kurzname") ?? Str(p, "name") : null;
+            Projekt = projekt;
 
             if (laeuft && d.TryGetProperty("laufenderTake", out var lt) && lt.ValueKind == JsonValueKind.Object)
             {

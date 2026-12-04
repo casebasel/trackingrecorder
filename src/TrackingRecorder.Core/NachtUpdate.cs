@@ -3,7 +3,7 @@ namespace TrackingRecorder.Core;
 /// <summary>
 /// Wann die App ein geladenes Update von selbst einspielen und neu starten darf (Marlon 15.11.2026):
 /// nur nachts zwischen 03:00 und 05:00 Ortszeit, nie während einer Aufnahme oder eines laufenden Stage-Takes,
-/// nicht solange noch Takes aufs NAS warten, und erst wenn seit dem letzten Take mindestens 60 Minuten Ruhe ist.
+/// nicht während gerade ein Take in die Ablage kopiert wird (wartende Takes liegen sicher lokal und blockieren nicht), und erst wenn seit dem letzten Take mindestens 60 Minuten Ruhe ist.
 /// </summary>
 public static class NachtUpdate
 {
