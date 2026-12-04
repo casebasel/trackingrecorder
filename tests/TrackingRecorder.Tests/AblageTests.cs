@@ -73,6 +73,17 @@ public class AblageTests
     }
 
     [Fact]
+    public void AboUeberFolderIdNurExakt()
+    {
+        var a = Tmp(); var b = Tmp();
+        var abos = new[] { new SyncomatAbo("dz-projekt-a-b-1", null, a, Array.Empty<string>()),
+                           new SyncomatAbo("dz-projekt-a-2", null, b, Array.Empty<string>()) };
+        Assert.Equal(b, Syncomat.AboFuer(abos, "A")!.Pfad);
+        Assert.Equal(a, Syncomat.AboFuer(abos, "A-B")!.Pfad);
+        Assert.Null(Syncomat.AboFuer(abos, "B"));
+    }
+
+    [Fact]
     public void WartetAufsNasBisStandVom()
     {
         var dir = Tmp(); var abo = Tmp();

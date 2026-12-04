@@ -54,13 +54,14 @@ public static class Syncomat
     }
 
     /// <summary>Das Abo des Projekts. Die Stage liefert nur den Kurznamen; der ist im Abo als „kurzname“ (gross wie in
-    /// der folder_id) und steckt klein in der folder_id („dz-projekt-&lt;kn&gt;-1“). Der Ordner muss existieren.</summary>
+    /// der folder_id) und steckt klein in der folder_id („dz-projekt-&lt;kn&gt;-&lt;zahl&gt;“, Zähler kann nach Löschen wechseln).
+    /// Ersatz über die folder_id nur exakt (Kurznamen dürfen „-“ enthalten; syncomat 04.12.). Der Ordner muss existieren.</summary>
     public static SyncomatAbo? AboFuer(IEnumerable<SyncomatAbo> abos, string projektKurz)
     {
         var liste = abos.Where(a => Directory.Exists(a.Pfad)).ToList();
         return liste.FirstOrDefault(a => string.Equals(a.Kurzname, projektKurz, StringComparison.OrdinalIgnoreCase))
-               ?? liste.FirstOrDefault(a => a.Kurzname is null
-                                            && a.FolderId.StartsWith("dz-projekt-" + projektKurz.ToLowerInvariant() + "-", StringComparison.Ordinal));
+               ?? liste.FirstOrDefault(a => a.Kurzname is null && System.Text.RegularExpressions.Regex.IsMatch(a.FolderId,
+                      "^dz-projekt-" + System.Text.RegularExpressions.Regex.Escape(projektKurz.ToLowerInvariant()) + "-[0-9]+$"));
     }
 
     /// <summary>Gleicht syncomat <paramref name="relPfad"/> („02_ASSETS/TRACKING/…“) ab?</summary>
