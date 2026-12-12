@@ -12,16 +12,17 @@ public class AblageTests
 
     [Fact]
     public void StammOhneSonderzeichen() =>
-        Assert.Equal("Sz_12_a_T01_X", Ablage.Stamm("Sz 12/a", 1, "X"));
+        Assert.Equal("Sz-12-a_T01_X", Ablage.Stamm("Sz 12/a", 1, "X"));   // nur ohne klappeDatei: Set-Motion-Muster
 
     [Fact]
     public void StammNimmtKlappeDateiUnveraendert()
     {
         Assert.Equal("12-2_T03_X", Ablage.Stamm("12/2", 3, "X", "12-2"));
         Assert.Equal("1A-B_T01_X", Ablage.Stamm("1A-B", 1, "X", "1A-B"));
-        Assert.Equal("12_2_T03_X", Ablage.Stamm("12/2", 3, "X"));            // ohne Set-Motion: nie „/“
-        Assert.Equal("12_2_T03_X", Ablage.Stamm("12/2", 3, "X", "12/2"));    // ungültige klappeDatei → wie ohne
-        Assert.Equal("12_2_T03_X", Ablage.Stamm("12/2", 3, "X", " "));
+        Assert.Equal("Sz 12.a_T01_X", Ablage.Stamm("x", 1, "X", "Sz 12.a"));  // unverändert, auch mit Leerzeichen
+        Assert.Equal("12-2_T03_X", Ablage.Stamm("12/2", 3, "X"));            // Feld fehlt: nie „/“, wie die Stage „-“
+        Assert.Equal("12-2_T03_X", Ablage.Stamm("STUDIO", 3, "X", "12/2"));  // Pfadzeichen: Notbremse
+        Assert.Equal("12-2_T03_X", Ablage.Stamm("12/2", 3, "X", " "));
     }
 
     static readonly DateTimeOffset Jetzt = new(2026, 12, 4, 20, 15, 10, TimeSpan.Zero);

@@ -165,7 +165,7 @@ Idee Marlon 10.11.2026: Marker auf der Leinwand / nDisplay, Track in Nuke, Syste
   Offen: im Studio mit echtem Abo prüfen (Release erst mit Marlons Okay)
 - [x] **Wörter nach Set-Motion, Stufe 1** (BEGRIFFE stage-system 77745c7, Marlon 12.12.2026): Dateistamm
   `<Klappe>_T<NN>_<studio_take.id>`, nie mit „/“; liefert die Stage `aktiveEinstellung.klappeDatei` (bzw. im laufenden
-  Take), wird sie unverändert übernommen („12-2_T03_<id>“), sonst der Slate mit „_“ für Sonderzeichen. Doku in den Wörtern
+  Take), wird sie unverändert übernommen („12-2_T03_<id>“, gleicher Stamm wie Mocap); nur wenn sie fehlt, Slate nach Set-Motion-Muster (`[A-Za-z0-9._-]`, sonst „-“). Doku in den Wörtern
   von BEGRIFFE: Einstellung = eine Kamera mit einer Klappe, „Shot“ = VFX-Shot, Setup = Aufbau an einem Drehort
   („Ground Setup“ bleibt der HTC-Begriff)
 - [ ] **Stufe 2:** Block `setmotion` in der Take-.json (projektKennung, szeneKennung, einstellungKennung, klappe,

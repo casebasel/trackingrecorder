@@ -138,23 +138,25 @@ public static class Ablage
     }
 
     /// <summary>
-    /// Dateistamm nach Systemkarte: &lt;Klappe&gt;_T&lt;NN&gt;_&lt;studio_take.id&gt;, nie mit „/“. Liefert die Stage
-    /// <paramref name="klappeDatei"/> (Set-Motion, „12-2“), wird sie unverändert übernommen; sonst der Slate mit allem
-    /// ausser A–Z a–z 0–9 - _ als „_“ (BEGRIFFE 77745c7: Namen immer aus klappeDatei, nie aus der Klappe mit „/“).
+    /// Dateistamm nach Systemkarte: &lt;klappeDatei&gt;_T&lt;NN&gt;_&lt;studio_take.id&gt;. Die Stage liefert
+    /// <paramref name="klappeDatei"/> in `sitzung` (c587cea; Set-Motion oder Ersatz nach demselben Muster) — sie wird
+    /// UNVERÄNDERT übernommen, damit Kamerabahn und Mocap denselben Stamm haben (MySens cfc945b). Nur wenn das Feld fehlt
+    /// (ältere Stage) oder kein Dateiname sein kann (Pfadzeichen), bereinigen wir selbst nach dem Set-Motion-Muster:
+    /// erlaubt A–Z a–z 0–9 . _ -, alles andere „-“ (wie die Stage).
     /// </summary>
     public static string Stamm(string? slate, int nummer, string takeId, string? klappeDatei = null)
     {
-        string s = KlappeDateiGueltig(klappeDatei) ? klappeDatei! : Sicher(string.IsNullOrWhiteSpace(slate) ? "Take" : slate);
+        string s = KlappeDateiGueltig(klappeDatei) ? klappeDatei!
+                 : Sicher(!string.IsNullOrWhiteSpace(klappeDatei) ? klappeDatei! : string.IsNullOrWhiteSpace(slate) ? "Take" : slate);
         return $"{s}_T{nummer:00}_{takeId}";
     }
 
     static string Sicher(string s) =>
-        new string(s.Select(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_' ? c : '_').ToArray());
+        new string(s.Trim().Select(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '.' or '_' or '-' ? c : '-').ToArray());
 
-    /// <summary>Unverändert nur, wenn es als Dateiname taugt (kein Pfadzeichen, nichts Verbotenes, nicht leer).</summary>
+    /// <summary>Nur eine Notbremse: unverändert, solange es als Dateiname taugt (kein Pfadzeichen, nicht leer).</summary>
     static bool KlappeDateiGueltig(string? k) =>
-        !string.IsNullOrWhiteSpace(k) && k.Trim() == k && k.Length <= 64
-        && k.IndexOfAny("/\\:*?\"<>|".ToCharArray()) < 0 && k.All(c => c >= 32) && !k.EndsWith('.');
+        !string.IsNullOrWhiteSpace(k) && k.IndexOfAny("/\\:*?\"<>|".ToCharArray()) < 0 && k.All(c => c >= 32);
 }
 
 /// <summary>Takes, die noch ins Projekt-Abo müssen (z. B. weil es hier nicht abonniert ist). Liegt als JSON neben den
