@@ -137,13 +137,24 @@ public static class Ablage
         return System.Text.RegularExpressions.Regex.Replace(t, @"\s+", " ").TrimEnd('.', ' ').Trim();
     }
 
-    /// <summary>Dateistamm nach Systemkarte: ohne Clipname &lt;Slate&gt;_T&lt;NN&gt;_&lt;studio_take.id&gt;, ASCII, keine Leerzeichen.</summary>
-    public static string Stamm(string? slate, int nummer, string takeId)
+    /// <summary>
+    /// Dateistamm nach Systemkarte: &lt;Klappe&gt;_T&lt;NN&gt;_&lt;studio_take.id&gt;, nie mit „/“. Liefert die Stage
+    /// <paramref name="klappeDatei"/> (Set-Motion, „12-2“), wird sie unverändert übernommen; sonst der Slate mit allem
+    /// ausser A–Z a–z 0–9 - _ als „_“ (BEGRIFFE 77745c7: Namen immer aus klappeDatei, nie aus der Klappe mit „/“).
+    /// </summary>
+    public static string Stamm(string? slate, int nummer, string takeId, string? klappeDatei = null)
     {
-        string s = string.IsNullOrWhiteSpace(slate) ? "Take" : slate;
-        s = new string(s.Select(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_' ? c : '_').ToArray());
+        string s = KlappeDateiGueltig(klappeDatei) ? klappeDatei! : Sicher(string.IsNullOrWhiteSpace(slate) ? "Take" : slate);
         return $"{s}_T{nummer:00}_{takeId}";
     }
+
+    static string Sicher(string s) =>
+        new string(s.Select(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_' ? c : '_').ToArray());
+
+    /// <summary>Unverändert nur, wenn es als Dateiname taugt (kein Pfadzeichen, nichts Verbotenes, nicht leer).</summary>
+    static bool KlappeDateiGueltig(string? k) =>
+        !string.IsNullOrWhiteSpace(k) && k.Trim() == k && k.Length <= 64
+        && k.IndexOfAny("/\\:*?\"<>|".ToCharArray()) < 0 && k.All(c => c >= 32) && !k.EndsWith('.');
 }
 
 /// <summary>Takes, die noch ins Projekt-Abo müssen (z. B. weil es hier nicht abonniert ist). Liegt als JSON neben den

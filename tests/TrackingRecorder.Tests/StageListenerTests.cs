@@ -31,6 +31,22 @@ public class StageListenerTests
     }
 
     [Fact]
+    public void KlappeDateiAusSetMotion()
+    {
+        using var l = new StageListener("127.0.0.1", "test", port: 1);
+        StageTake? started = null;
+        l.TakeStarted += t => started = t;
+        l.Handle(Encoding.UTF8.GetBytes(
+            "{\"art\":\"ereignis\",\"typ\":\"sitzung\",\"daten\":{\"projekt\":{\"kurzname\":\"BF\"}," +
+            "\"aktiveEinstellung\":{\"name\":\"12/2\",\"klappeDatei\":\"12-2\"},\"takeLaeuft\":true," +
+            "\"laufenderTake\":{\"id\":\"01K\",\"nummer\":4}}}"));
+        Assert.Equal("12/2", started!.Einstellung);
+        Assert.Equal("12-2", started.KlappeDatei);
+        Assert.Equal("BF_12-2_T04", started.Name);
+        Assert.Equal("12-2_T04_01K", Ablage.Stamm(started.Einstellung, started.Nummer, started.Id, started.KlappeDatei));
+    }
+
+    [Fact]
     public void IgnoresOtherMessages()
     {
         using var l = new StageListener("127.0.0.1", "test", port: 1);

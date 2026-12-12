@@ -4,12 +4,16 @@ using System.Text.Json;
 
 namespace TrackingRecorder.Core;
 
-/// <summary>Take, den die Stage (Klappe / iOS-App / Kamera-REC) gerade aufnimmt.</summary>
-public sealed record StageTake(string Id, int Nummer, string? StartTc, string? Einstellung, string? Projekt)
+/// <summary>
+/// Take, den die Stage (Klappe / iOS-App / Kamera-REC) gerade aufnimmt. <see cref="Einstellung"/> = Slate der aktiven
+/// Einstellung, wie er in der Kamera steht („STUDIO-03“, mit Set-Motion die Klappe „12/2“); <see cref="KlappeDatei"/> =
+/// dieselbe Klappe für Datei- und Ordnernamen aus Set-Motion („12-2“), sobald die Stage sie liefert (BEGRIFFE 77745c7).
+/// </summary>
+public sealed record StageTake(string Id, int Nummer, string? StartTc, string? Einstellung, string? Projekt, string? KlappeDatei = null)
 {
-    /// <summary>Dateiname-tauglicher Take-Name, z. B. „PROJ_Einstellung_T03".</summary>
+    /// <summary>Dateiname-tauglicher Take-Name, z. B. „PROJ_STUDIO-03_T03“ bzw. „PROJ_12-2_T03“.</summary>
     public string Name => TakeNames.Safe(string.Join("_",
-        new[] { Projekt, Einstellung, $"T{Nummer:00}" }.Where(s => !string.IsNullOrWhiteSpace(s))));
+        new[] { Projekt, KlappeDatei ?? Einstellung, $"T{Nummer:00}" }.Where(s => !string.IsNullOrWhiteSpace(s))));
 }
 
 /// <summary>
@@ -34,6 +38,8 @@ public sealed class StageListener : IDisposable
     public StageTake? Laufend { get; private set; }
     public string? NaechsterTakeId { get; private set; }
     public string? Einstellung { get; private set; }
+    /// <summary>Klappe für Dateinamen aus Set-Motion (`klappeDatei`), wenn die Stage sie liefert.</summary>
+    public string? KlappeDatei { get; private set; }
     /// <summary>Kurzname des aktiven Projekts der Stage (auch ohne laufenden Take), für die Ablage-Anzeige.</summary>
     public string? Projekt { get; private set; }
 
@@ -92,7 +98,9 @@ public sealed class StageListener : IDisposable
 
             bool laeuft = d.TryGetProperty("takeLaeuft", out var tl) && tl.ValueKind == JsonValueKind.True;
             NaechsterTakeId = Str(d, "naechsterTakeId");
-            Einstellung = d.TryGetProperty("aktiveEinstellung", out var e) && e.ValueKind == JsonValueKind.Object ? Str(e, "name") : null;
+            bool hatE = d.TryGetProperty("aktiveEinstellung", out var e) && e.ValueKind == JsonValueKind.Object;
+            Einstellung = hatE ? Str(e, "name") : null;
+            KlappeDatei = hatE ? Str(e, "klappeDatei") : null;
             string? projekt = d.TryGetProperty("projekt", out var p) && p.ValueKind == JsonValueKind.Object ? Str(p, "kurzname") ?? Str(p, "name") : null;
             Projekt = projekt;
 
@@ -105,7 +113,8 @@ public sealed class StageListener : IDisposable
                     _takeLaeuft = true;
                     _laufendeId = id;
                     int nummer = lt.TryGetProperty("nummer", out var n) && n.TryGetInt32(out var nn) ? nn : 0;
-                    Laufend = new StageTake(id, nummer, Str(lt, "startTc"), Einstellung, projekt);
+                    Laufend = new StageTake(id, nummer, Str(lt, "startTc"), Einstellung, projekt,
+                                            Str(lt, "klappeDatei") ?? KlappeDatei);
                     TakeStarted?.Invoke(Laufend);
                 }
             }

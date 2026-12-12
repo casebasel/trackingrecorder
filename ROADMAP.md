@@ -15,7 +15,7 @@ Was daraus folgt:
 - Rig Greenscreen: ARRI Amira + 35 mm Festbrennweite, **kein Zoom** → ein Verzeichnungsprofil, nur Fokus variiert.
 - Prüfen gegen das Bild: Tracking-Marker auf dem Greenscreen, Restfehler in Pixeln messen.
 
-## Bekannt (Setup Studio)
+## Bekannt (Technik im Studio)
 
 - Mars-Box: `192.168.100.60`, Web-API „Remote Control" auf `http://192.168.100.60:7008`
   (`/api/GetTimeCode`, `/api/GetGenlockState`, `/api/GetRecenterTarget` …, siehe vp-companion-app `docs/NETZWERK.md`)
@@ -152,17 +152,24 @@ Idee Marlon 10.11.2026: Marker auf der Leinwand / nDisplay, Track in Nuke, Syste
   `sitzung` (takeLaeuft / laufenderTake). „Mit der Klappe aufnehmen": REC/Cut der Klappe startet/stoppt die Aufnahme,
   Take-Name = Projekt_Einstellung_Tnn, Stage-Take-ID in der JSON, 2 s Vorlauf, 1 s Nachlauf. Im Studio 12.11. bestätigt.
 - [x] **Ablage auf dem NAS** (v0.6.0, Systemkarte stage-system 4223b1b, Marlon 10.11.2026): Klappen-Takes nach
-  `<Ablage>/<PROJEKT>/<Datum>_STUDIO/08_TRACKING/<Slate>_T<NN>_<studio_take.id>.*`; Ablage über Merkdatei
+  `<Ablage>/<PROJEKT>/<Datum>_STUDIO/08_TRACKING/<Klappe>_T<NN>_<studio_take.id>.*`; Ablage über Merkdatei
   `.stage-ingest-ablage.json` (Laufwerke 2 Ebenen tief, dann \\TRUENAS\Footage); erst lokal, dann kopieren, nie
   überschreiben, offene Takes jede Minute erneut. Hand-Takes bleiben lokal. Erster echter Lauf 12.11. (Auftragsliste leer).
 - [x] **Ablage ins Projekt** (v0.8.0, Grundbild Marlon 04.12.2026, stage-system ENTSCHEIDUNGEN 6412e64): Klappen-Takes nach
-  `<abos[].path>\02_ASSETS\TRACKING\<Drehordner>\<Slate>_T<NN>_<id>.*` in der syncomat-Arbeitskopie; syncomat überträgt.
+  `<abos[].path>\02_ASSETS\TRACKING\<Drehordner>\<Klappe>_T<NN>_<id>.*` in der syncomat-Arbeitskopie; syncomat überträgt.
   Regeln aus syncomat `docs/STATUS-JSON.md`: status.json frisch (< 60 s), Abo des Projekts da (Kurzname der Stage),
   Ziel in der Auswahl, Abo nicht pausiert/fehlerhaft. Sonst wartet der Auftrag und die Zeile „Ablage (Projekt)" zeigt
   Gold schon vor dem Take; „wartet aufs NAS" bis `stand_vom` jünger als die Ablage. Drehordner: vorhandener im Abo,
   sonst wie auf F: am selben Tag, sonst `<Datum>_STUDIO`. Projektordner nie anlegen; `*.tmp` statt `.teil`.
   Nächtliches Update wartet nur noch, solange gerade kopiert wird. Umzug der 12 Dateien vom 12.11. macht der Wächter.
   Offen: im Studio mit echtem Abo prüfen (Release erst mit Marlons Okay)
+- [x] **Wörter nach Set-Motion, Stufe 1** (BEGRIFFE stage-system 77745c7, Marlon 12.12.2026): Dateistamm
+  `<Klappe>_T<NN>_<studio_take.id>`, nie mit „/“; liefert die Stage `aktiveEinstellung.klappeDatei` (bzw. im laufenden
+  Take), wird sie unverändert übernommen („12-2_T03_<id>“), sonst der Slate mit „_“ für Sonderzeichen. Doku in den Wörtern
+  von BEGRIFFE: Einstellung = eine Kamera mit einer Klappe, „Shot“ = VFX-Shot, Setup = Aufbau an einem Drehort
+  („Ground Setup“ bleibt der HTC-Begriff)
+- [ ] **Stufe 2:** Block `setmotion` in der Take-.json (projektKennung, szeneKennung, einstellungKennung, klappe,
+  klappeDatei, vfxShot, rolle) — sobald die Stage die Felder in `sitzung` liefert; Export für die Post nach VFX-Shot benennen
 - [ ] Clipname der Kamera übernehmen (im schmalen Stage-Modus nicht verfügbar)
 - [ ] Mars-Filter: bleibt aus; Stage prüft am Studiotermin, ob das Frustum zittert (Besitz Mars: Stage)
 - [ ] Rückmeldung an die Stage (Vorschlag Stage-Session: `teilnehmer.melden`, Feld `take.tracking`) — neue Schnittstelle,

@@ -571,7 +571,7 @@ public partial class MainWindow : Window
             // Klappen-Takes mit Projekt aufs NAS (Systemkarte: 08_TRACKING im Drehordner); Hand-Takes bleiben lokal.
             if (_ausloeser == "Klappe" && _stageTake is { Projekt: { Length: > 0 } projekt } st)
             {
-                _ablage.Add(new AblageAuftraege.Auftrag(_takeCsv, projekt, _takeStartLokal, Ablage.Stamm(st.Einstellung, st.Nummer, st.Id)));
+                _ablage.Add(new AblageAuftraege.Auftrag(_takeCsv, projekt, _takeStartLokal, Ablage.Stamm(st.Einstellung, st.Nummer, st.Id, st.KlappeDatei)));
                 _ = AblageAbarbeiten();
             }
 

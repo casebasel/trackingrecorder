@@ -17,5 +17,5 @@ Python-Umgebung einmal anlegen (VM 170): `python3 -m venv werkzeuge/.venv && wer
 1. Take gleichzeitig in Unreal (Recording, Modus „Welt") und im TrackingRecorder, mit der Klappe.
 2. Nuke 17: Solve je Take, Kamera als `.chan` exportieren (Bild 0 = Clip-Start, Start-TC aus dem Clip).
 3. `vergleich.py TAKE.csv nuke.chan --start-tc <Clip-Start-TC>` → Fehler in Pixeln, Versatz, Zeitversatz.
-4. `vergleich.py TAKE.csv <Slate>_T<NN>_stagekamera.fbx` (Begleit-JSON daneben) → Umrechnung Mars → Unreal-Kamera.
+4. `vergleich.py TAKE.csv <Klappe>_T<NN>_stagekamera.fbx` (Begleit-JSON daneben) → Umrechnung Mars → Unreal-Kamera.
 5. `export.py TAKE.csv --umrechnung bericht.json` → Mars-Kamera im Raum der Referenz für Nuke/Unreal.
